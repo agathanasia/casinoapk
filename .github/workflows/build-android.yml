@@ -19,8 +19,19 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK 34
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
 
       - name: Install Capacitor dependencies
         run: npm ci
@@ -33,7 +44,16 @@ jobs:
 
       - name: Build debug APK
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+        run: |
+          set -o pipefail
+          ./gradlew assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/casino-gradle.log
+
+      - name: Show Gradle diagnostics
+        if: failure()
+        run: |
+          if [ -f /tmp/casino-gradle.log ]; then
+            grep -E -i 'failure|what went wrong|could not|exception|error|failed|sdk|java|gradle' /tmp/casino-gradle.log | tail -50 | while IFS= read -r line; do echo "::error::$line"; done || true
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
