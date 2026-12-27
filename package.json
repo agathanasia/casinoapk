@@ -1,0 +1,18 @@
+{
+  "name": "neon-casino-simulator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mobile-first casino mini-game simulator PWA with an Android Capacitor wrapper.",
+  "scripts": {
+    "prepare:web": "node scripts/prepare-web.js",
+    "android:sync": "npm run prepare:web && cap sync android",
+    "android:build": "npm run android:sync && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "6.2.4",
+    "@capacitor/core": "6.2.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.2.4"
+  }
+}

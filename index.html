@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f0f12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Neon Casino — Симулятор мини-игр</title>
+<meta name="description" content="Мобильный PWA-симулятор мини-игр на виртуальную валюту. Без реальных ставок.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div id="app">
+  <header id="topbar">
+    <div class="brand"><span class="brand-dot"></span><span>NEON<b>CASINO</b></span></div>
+    <button id="balancePill" class="balance-pill" title="Баланс">
+      <span class="coin-ic">◉</span><span id="balanceVal">10 000</span>
+    </button>
+    <button id="earnBtn" class="btn btn-gold btn-sm">+ Заработать</button>
+    <button id="themeBtn" class="icon-btn" title="Тема" aria-label="Сменить тему">◐</button>
+    <button id="soundBtn" class="icon-btn" title="Звук" aria-label="Звук вкл/выкл">🔊</button>
+  </header>
+
+  <main id="main">
+    <!-- ROULETTE -->
+    <section class="tab active" id="tab-roulette">
+      <div class="card wheel-card">
+        <div class="wheel-wrap">
+          <svg id="wheelSvg" viewBox="0 0 300 300" aria-label="Колесо рулетки"></svg>
+          <div id="ball" class="ball"></div>
+          <div class="wheel-center"><div class="hub"></div></div>
+        </div>
+        <div id="rouletteResult" class="result-line">Сделайте ставку и нажмите «Крутить»</div>
+        <div class="history" id="rouletteHistory"></div>
+      </div>
+      <div class="card">
+        <div class="bet-row">
+          <label>Ставка</label>
+          <div class="bet-ctrl">
+            <button class="chip-btn" data-amt="10">10</button>
+            <button class="chip-btn" data-amt="50">50</button>
+            <button class="chip-btn" data-amt="100">100</button>
+            <button class="chip-btn" data-amt="500">500</button>
+            <input id="rouletteBet" type="number" min="1" value="100" inputmode="numeric">
+          </div>
+        </div>
+        <div class="bet-grid" id="rouletteBets">
+          <button class="bet-opt" data-type="red">Красное <small>×2</small></button>
+          <button class="bet-opt" data-type="black">Чёрное <small>×2</small></button>
+          <button class="bet-opt" data-type="even">Чёт <small>×2</small></button>
+          <button class="bet-opt" data-type="odd">Нечет <small>×2</small></button>
+          <button class="bet-opt" data-type="low">1–18 <small>×2</small></button>
+          <button class="bet-opt" data-type="high">19–36 <small>×2</small></button>
+          <button class="bet-opt" data-type="d1">1-я дюжина <small>×3</small></button>
+          <button class="bet-opt" data-type="d2">2-я дюжина <small>×3</small></button>
+          <button class="bet-opt" data-type="d3">3-я дюжина <small>×3</small></button>
+        </div>
+        <div class="num-grid" id="rouletteNums"></div>
+        <button id="rouletteSpin" class="btn btn-gold btn-block">🎡 Крутить</button>
+      </div>
+    </section>
+
+    <!-- SLOTS -->
+    <section class="tab" id="tab-slots">
+      <div class="card">
+        <div class="slots-frame">
+          <div class="slots-grid" id="slotsGrid"></div>
+          <div class="slots-lines" id="slotsLines"></div>
+        </div>
+        <div id="slotsResult" class="result-line">Нажмите «Крутить»</div>
+        <div class="bet-row">
+          <label>Ставка</label>
+          <div class="bet-ctrl">
+            <button class="chip-btn" data-amt="10">10</button>
+            <button class="chip-btn" data-amt="50">50</button>
+            <button class="chip-btn" data-amt="100">100</button>
+            <input id="slotsBet" type="number" min="1" value="50" inputmode="numeric">
+          </div>
+        </div>
+        <label class="switch-row"><span>Быстрый спин</span><input type="checkbox" id="slotsTurbo"><span class="switch"></span></label>
+        <button id="slotsSpin" class="btn btn-gold btn-block">▶ Крутить</button>
+      </div>
+      <div class="card">
+        <h3>Таблица выплат <small>(за ставку, 7 линий)</small></h3>
+        <table class="paytable" id="slotsPaytable"></table>
+      </div>
+    </section>
+
+    <!-- CRASH -->
+    <section class="tab" id="tab-crash">
+      <div class="card crash-card">
+        <canvas id="crashCanvas" width="640" height="360"></canvas>
+        <div id="crashMult" class="crash-mult">1.00x</div>
+        <div id="crashStatus" class="result-line">Ожидание раунда…</div>
+        <div class="crash-controls">
+          <div class="bet-row">
+            <label>Ставка</label>
+            <input id="crashBet" type="number" min="1" value="100" inputmode="numeric">
+          </div>
+          <div class="bet-row">
+            <label>Авто-вывод</label>
+            <input id="crashAuto" type="number" min="1.1" step="0.1" value="2" inputmode="decimal">
+          </div>
+          <button id="crashBetBtn" class="btn btn-gold">Ставка</button>
+          <button id="crashCashBtn" class="btn btn-green" disabled>Забрать</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Игроки</h3>
+        <div id="crashPlayers" class="players"></div>
+        <h3>История</h3>
+        <div id="crashHistory" class="history"></div>
+      </div>
+    </section>
+
+    <!-- UPGRADER -->
+    <section class="tab" id="tab-upgrader">
+      <div class="card upg-card">
+        <div class="gauge-wrap">
+          <svg viewBox="0 0 200 200" class="gauge">
+            <circle cx="100" cy="100" r="84" class="gauge-bg"/>
+            <circle cx="100" cy="100" r="84" class="gauge-arc" id="upgArc"/>
+            <g id="upgNeedle" class="needle"><line x1="100" y1="100" x2="100" y2="30"/><circle cx="100" cy="100" r="8"/></g>
+          </svg>
+          <div class="gauge-center">
+            <div id="upgChance" class="gauge-pct">50%</div>
+            <div class="gauge-sub">шанс успеха</div>
+          </div>
+        </div>
+        <div id="upgResult" class="result-line">Выберите ставку и цель</div>
+        <div class="bet-row">
+          <label>Ставка</label>
+          <input id="upgBet" type="number" min="1" value="100" inputmode="numeric">
+        </div>
+        <div class="target-row" id="upgTargets">
+          <button class="bet-opt" data-m="2">×2</button>
+          <button class="bet-opt" data-m="3">×3</button>
+          <button class="bet-opt" data-m="5">×5</button>
+          <button class="bet-opt" data-m="10">×10</button>
+          <button class="bet-opt" data-m="25">×25</button>
+        </div>
+        <label class="switch-row"><span>Турбо</span><input type="checkbox" id="upgTurbo"><span class="switch"></span></label>
+        <button id="upgGo" class="btn btn-gold btn-block">Апгрейд</button>
+        <div class="history" id="upgHistory"></div>
+      </div>
+    </section>
+
+    <!-- MINES -->
+    <section class="tab" id="tab-mines">
+      <div class="card">
+        <div class="mines-head">
+          <div><label>Мин</label><input id="minesCount" type="number" min="1" max="24" value="3"></div>
+          <div><label>Ставка</label><input id="minesBet" type="number" min="1" value="100" inputmode="numeric"></div>
+          <div class="mines-mult"><span id="minesMult">×1.00</span><small>текущий икс</small></div>
+        </div>
+        <div class="mines-grid" id="minesGrid"></div>
+        <div id="minesResult" class="result-line">Нажмите «Начать»</div>
+        <button id="minesStart" class="btn btn-gold btn-block">Начать</button>
+        <button id="minesCash" class="btn btn-green btn-block" disabled>Забрать выигрыш</button>
+      </div>
+    </section>
+
+    <!-- COIN FLIP -->
+    <section class="tab" id="tab-coin">
+      <div class="card center-card">
+        <div class="coin-scene"><div class="coin3d" id="coin3d">
+          <div class="coin-face front">О</div><div class="coin-face back">Р</div>
+        </div></div>
+        <div class="seg" id="coinPick">
+          <button class="seg-btn active" data-pick="heads">Орёл</button>
+          <button class="seg-btn" data-pick="tails">Решка</button>
+        </div>
+        <div class="bet-row center-row">
+          <label>Ставка</label><input id="coinBet" type="number" min="1" value="100" inputmode="numeric">
+        </div>
+        <div id="coinResult" class="result-line">Выплата ×2</div>
+        <button id="coinFlip" class="btn btn-gold btn-block">Подбросить</button>
+      </div>
+    </section>
+
+    <!-- DICE -->
+    <section class="tab" id="tab-dice">
+      <div class="card">
+        <div class="dice-roll"><span id="diceVal">—</span></div>
+        <div class="dice-track"><div class="dice-marker" id="diceMarker"></div></div>
+        <div class="dice-scale"><span>0</span><span>50</span><span>100</span></div>
+        <label class="slider-row">Шанс победы <b id="diceChanceLbl">50%</b>
+          <input type="range" id="diceChance" min="5" max="95" value="50">
+        </label>
+        <div class="dice-info">Выигрыш при ролле ниже шанса · выплата <b id="dicePay">×1.98</b></div>
+        <div class="bet-row"><label>Ставка</label><input id="diceBet" type="number" min="1" value="100" inputmode="numeric"></div>
+        <div id="diceResult" class="result-line">Нажмите «Бросить»</div>
+        <button id="diceRollBtn" class="btn btn-gold btn-block">🎲 Бросить</button>
+      </div>
+    </section>
+
+    <!-- EARN -->
+    <section class="tab" id="tab-earn">
+      <div class="card">
+        <h3>🎁 Ежедневный бонус</h3>
+        <p class="muted">День <b id="dailyDay">1</b> из 7 · награда <b id="dailyReward">500</b></p>
+        <button id="dailyClaim" class="btn btn-gold btn-block">Забрать бонус</button>
+        <div id="dailyTimer" class="muted center"></div>
+      </div>
+      <div class="card center-card">
+        <h3>👆 Тапалка</h3>
+        <button id="clickerCoin" class="clicker">◉</button>
+        <div class="muted">Заработано: <b id="clickerEarned">0</b> · кулдаун <span id="clickerCd">0</span>с</div>
+        <div class="progress"><div id="clickerBar"></div></div>
+      </div>
+      <div class="card">
+        <h3>📋 Задания</h3>
+        <div id="tasksList"></div>
+      </div>
+      <div class="card">
+        <h3>📺 Демо-реклама</h3>
+        <p class="muted">Посмотрите 15 секунд и получите 500 монет.</p>
+        <button id="adBtn" class="btn btn-gold btn-block">Смотреть рекламу</button>
+        <div class="progress hidden" id="adProgress"><div id="adBar"></div></div>
+        <div id="adTimer" class="muted center"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="tab" id="tab-settings">
+      <div class="card">
+        <h3>🎨 Тема</h3>
+        <div class="theme-grid" id="themeGrid">
+          <button class="theme-card" data-theme="obsidian"><span class="sw sw-obsidian"></span>Obsidian Gold</button>
+          <button class="theme-card" data-theme="neon"><span class="sw sw-neon"></span>Neon Cyber</button>
+          <button class="theme-card" data-theme="velvet"><span class="sw sw-velvet"></span>Velvet Lounge</button>
+          <button class="theme-card" data-theme="day"><span class="sw sw-day"></span>Minimal Day</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🔊 Звук (Web Audio)</h3>
+        <label class="slider-row">SFX <b id="sfxLbl">80%</b><input type="range" id="sfxVol" min="0" max="100" value="80"></label>
+        <label class="slider-row">Фоновый ASMR <b id="asmrLbl">40%</b><input type="range" id="asmrVol" min="0" max="100" value="40"></label>
+        <div class="seg" id="asmrMode">
+          <button class="seg-btn active" data-mode="rain">Дождь</button>
+          <button class="seg-btn" data-mode="pad">Тёплый пэд</button>
+          <button class="seg-btn" data-mode="off">Выкл</button>
+        </div>
+        <label class="switch-row"><span>Без звука (Mute)</span><input type="checkbox" id="muteChk"><span class="switch"></span></label>
+      </div>
+      <div class="card">
+        <h3>✨ Частицы</h3>
+        <div class="seg" id="fxMode">
+          <button class="seg-btn" data-fx="off">Выкл</button>
+          <button class="seg-btn active" data-fx="medium">Средне</button>
+          <button class="seg-btn" data-fx="max">Максимум</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🎲 Шансы / RTP (для теста)</h3>
+        <label class="slider-row">RTP <b id="rtpLbl">97%</b><input type="range" id="rtpSlider" min="80" max="100" value="97"></label>
+        <p class="muted">100% — честный ГСЧ. Ниже — дом получает преимущество. Применяется к рулетке, слотам, крашу, апгрейдеру, минам, монете и дайсу.</p>
+      </div>
+      <div class="card">
+        <h3>⚙️ Данные</h3>
+        <button id="resetBalance" class="btn btn-block">Сбросить баланс к 10 000</button>
+        <button id="resetAll" class="btn btn-danger btn-block">Сбросить всё (баланс, задания, бонусы)</button>
+        <p class="muted">Симулятор на виртуальную валюту. Реальных ставок и вывода средств нет.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav id="bottomnav" aria-label="Навигация">
+    <button class="nav-btn active" data-tab="roulette"><span>🎡</span>Рулетка</button>
+    <button class="nav-btn" data-tab="slots"><span>🎰</span>Слоты</button>
+    <button class="nav-btn" data-tab="crash"><span>🚀</span>Краш</button>
+    <button class="nav-btn" data-tab="upgrader"><span>⬆️</span>Апгрейд</button>
+    <button class="nav-btn" data-tab="mines"><span>💎</span>Мины</button>
+    <button class="nav-btn" data-tab="coin"><span>🪙</span>Монета</button>
+    <button class="nav-btn" data-tab="dice"><span>🎲</span>Дайс</button>
+    <button class="nav-btn" data-tab="earn"><span>💰</span>Заработать</button>
+    <button class="nav-btn" data-tab="settings"><span>⚙️</span>Настройки</button>
+  </nav>
+
+  <div id="toast"></div>
+  <div id="winOverlay" class="hidden"><div class="win-box"><div class="win-amt" id="winAmt">+0</div><div class="win-sub">выигрыш</div></div></div>
+  <div id="adModal" class="hidden"><div class="ad-box"><div class="ad-label">ДЕМО-РЕКЛАМА</div><div class="ad-emoji">🎬</div><div class="ad-text">Реклама закончится через <b id="adCount">15</b>с</div><div class="progress"><div id="adModalBar"></div></div></div></div>
+</div>
+<script src="js/state.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/particles.js"></script>
+<script src="js/games.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

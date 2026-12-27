@@ -1,0 +1,8 @@
+{
+  "appId": "com.agathanasia.casinoapk",
+  "appName": "Neon Casino",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}
